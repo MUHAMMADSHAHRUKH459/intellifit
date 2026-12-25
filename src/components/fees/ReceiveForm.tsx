@@ -19,6 +19,8 @@ export default function ReceiveForm({
   today,
   graceDays,
   currency,
+  admissionFee,
+  isNewMember,
 }: {
   memberId: string;
   monthlyTotal: number;
@@ -26,15 +28,32 @@ export default function ReceiveForm({
   today: string;
   graceDays: number;
   currency: string;
+  admissionFee: number;
+  isNewMember: boolean;
 }) {
   const [state, action, pending] = useActionState(receiveFee, initial);
   const [months, setMonths] = useState(1);
-  const [amount, setAmount] = useState(String(monthlyTotal));
+  const [withAdmission, setWithAdmission] = useState(admissionFee > 0 && isNewMember);
+  const [admission, setAdmission] = useState(String(admissionFee));
+  const admissionNum = withAdmission ? Math.max(0, Number.parseInt(admission, 10) || 0) : 0;
+  const [amount, setAmount] = useState(String(monthlyTotal + (admissionFee > 0 && isNewMember ? admissionFee : 0)));
   const validUntil = previewValidUntil(paidUntil, months, today, graceDays);
 
+  // Suggested total = months x monthly fee + admission fee. The cashier can still edit the total.
+  function suggest(m: number, adm: number) {
+    setAmount(String(monthlyTotal * m + adm));
+  }
   function changeMonths(m: number) {
     setMonths(m);
-    setAmount(String(monthlyTotal * m)); // suggested amount; the cashier can still edit it
+    suggest(m, admissionNum);
+  }
+  function toggleAdmission(on: boolean) {
+    setWithAdmission(on);
+    suggest(months, on ? Math.max(0, Number.parseInt(admission, 10) || 0) : 0);
+  }
+  function changeAdmission(v: string) {
+    setAdmission(v);
+    suggest(months, withAdmission ? Math.max(0, Number.parseInt(v, 10) || 0) : 0);
   }
 
   return (
@@ -48,8 +67,33 @@ export default function ReceiveForm({
             </option>
           ))}
         </Select>
+        {admissionFee > 0 && (
+          <div className="space-y-3 rounded-xl border p-4 sm:col-span-2">
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <input
+                type="checkbox"
+                name="include_admission"
+                checked={withAdmission}
+                onChange={(e) => toggleAdmission(e.target.checked)}
+                className="size-4 accent-[var(--primary)]"
+              />
+              Include admission fee{isNewMember ? " (new member)" : ""}
+            </label>
+            {withAdmission && (
+              <Input
+                label={`Admission fee (${currency})`}
+                name="admission"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                value={admission}
+                onChange={(e) => changeAdmission(e.target.value)}
+              />
+            )}
+          </div>
+        )}
         <Input
-          label={`Amount (${currency})`}
+          label={`Amount received (${currency})`}
           name="amount"
           type="number"
           inputMode="numeric"
@@ -69,7 +113,7 @@ export default function ReceiveForm({
 
       <p className="rounded-xl bg-muted px-4 py-3 text-sm">
         Fee will be valid until <span className="font-semibold">{formatDate(validUntil)}</span>
-        <span className="text-muted-foreground"> · Standard fee for {months} {months === 1 ? "month" : "months"}: {formatMoney(monthlyTotal * months, currency)}</span>
+        <span className="text-muted-foreground"> · Standard total: {formatMoney(monthlyTotal * months + admissionNum, currency)}{admissionNum > 0 ? ` (incl. admission ${formatMoney(admissionNum, currency)})` : ""}</span>
       </p>
 
       <FormMessage error={state.error} />

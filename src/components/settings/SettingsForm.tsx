@@ -15,6 +15,7 @@ export interface SettingsValues {
   address: string;
   monthlyFee: number;
   ptFee: number;
+  admissionFee: number;
   graceDays: number;
   currency: string;
   timezone: string;
@@ -56,6 +57,16 @@ export default function SettingsForm({
           <Input label="Monthly membership fee" name="monthly_fee" type="number" inputMode="numeric" min={1} required defaultValue={values.monthlyFee} />
           <Input label="Personal training fee (per month, extra)" name="pt_fee" type="number" inputMode="numeric" min={0} required defaultValue={values.ptFee} />
         </div>
+        <Input
+          label="Admission fee (one-time, charged to new members)"
+          name="admission_fee"
+          type="number"
+          inputMode="numeric"
+          min={0}
+          required
+          defaultValue={values.admissionFee}
+        />
+        <p className="-mt-2 text-sm text-muted-foreground">Enter 0 if your gym does not charge an admission fee. It is offered when you receive a new member&apos;s first fee, and you can still change or remove it for any member.</p>
         <Input label="Grace days after a fee expires" name="grace_days" type="number" inputMode="numeric" min={0} max={60} required defaultValue={values.graceDays} />
         <p className="text-sm text-muted-foreground">
           New fees apply to future payments only. Existing members and receipts are not changed. If a member pays within the grace days, the new period continues from the old due date; after that it starts from the payment day.

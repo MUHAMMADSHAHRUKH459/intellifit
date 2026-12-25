@@ -17,6 +17,7 @@ const methodLabel = { cash: "Cash", card: "Card", wallet: "Mobile wallet", bank:
 interface Pay {
   id: string;
   amount: number;
+  admission_amount: number;
   method: keyof typeof methodLabel;
   months_covered: number;
   paid_at: string;
@@ -37,7 +38,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
   const supabase = await createClient();
   const { data } = await supabase
     .from("payments")
-    .select("id, amount, method, months_covered, paid_at, valid_until, receipt_no, note, is_reversed, reverse_reason, member_id")
+    .select("id, amount, admission_amount, method, months_covered, paid_at, valid_until, receipt_no, note, is_reversed, reverse_reason, member_id")
     .eq("id", id)
     .maybeSingle();
   if (!data) notFound();
@@ -87,6 +88,8 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
             <Row label="Receipt no.">{p.receipt_no}</Row>
             <Row label="Date">{formatDate(p.paid_at)}</Row>
             <Row label="Member">{member ? `${member.name} (${member.member_code})` : "—"}</Row>
+            {p.admission_amount > 0 && <Row label="Admission fee">{formatMoney(p.admission_amount, ctx.currency)}</Row>}
+            {p.admission_amount > 0 && <Row label="Membership fee">{formatMoney(p.amount - p.admission_amount, ctx.currency)}</Row>}
             <Row label="Period">{p.months_covered} {p.months_covered === 1 ? "month" : "months"}</Row>
             {p.valid_until && <Row label="Valid until">{formatDate(p.valid_until)}</Row>}
             <Row label="Method">{methodLabel[p.method]}</Row>

@@ -69,14 +69,14 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ typ
       );
     } else if (type === "payments") {
       const [pays, members] = await Promise.all([
-        fetchAll(supa, "payments", "id, member_id, receipt_no, paid_at, amount, method, months_covered, valid_until, note, is_reversed, reverse_reason", "paid_at"),
+        fetchAll(supa, "payments", "id, member_id, receipt_no, paid_at, amount, admission_amount, method, months_covered, valid_until, note, is_reversed, reverse_reason", "paid_at"),
         fetchAll(supa, "members", "id, member_code, name", "created_at"),
       ]);
       const mem = new Map(members.map((m) => [m.id as string, m]));
       csv = toCsv(
         [
           ["receipt_no", "Receipt no."], ["paid_at", "Date"], ["code", "Member ID"], ["name", "Member"],
-          ["amount", `Amount (${ctx.currency})`], ["method", "Method"], ["months_covered", "Months"],
+          ["amount", `Amount (${ctx.currency})`], ["admission_amount", `of which admission (${ctx.currency})`], ["method", "Method"], ["months_covered", "Months"],
           ["valid_until", "Valid until"], ["note", "Note"], ["is_reversed", "Reversed"], ["reverse_reason", "Reverse reason"],
         ],
         pays.map((p) => ({ ...p, code: mem.get(p.member_id as string)?.member_code, name: mem.get(p.member_id as string)?.name }))

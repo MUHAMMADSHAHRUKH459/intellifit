@@ -22,6 +22,12 @@ export default async function ReceiveFeePage({ params }: { params: Promise<{ mem
   if (ctx.role === "trainer") redirect("/dashboard");
 
   const supabase = await createClient();
+  const [gymRes, paidRes] = await Promise.all([
+    supabase.from("gyms").select("admission_fee").eq("id", ctx.gymId).maybeSingle(),
+    supabase.from("payments").select("id", { count: "exact", head: true }).eq("member_id", memberId).eq("is_reversed", false),
+  ]);
+  const admissionFee = (gymRes.data as { admission_fee: number } | null)?.admission_fee ?? 0;
+  const isNewMember = (paidRes.count ?? 0) === 0;
   const { data } = await supabase
     .from("members")
     .select("id, member_code, name, paid_until, has_pt, is_archived")
@@ -63,6 +69,8 @@ export default async function ReceiveFeePage({ params }: { params: Promise<{ mem
           today={todayISO(ctx.timezone)}
           graceDays={ctx.graceDays}
           currency={ctx.currency}
+          admissionFee={admissionFee}
+          isNewMember={isNewMember}
         />
       </Card>
     </>

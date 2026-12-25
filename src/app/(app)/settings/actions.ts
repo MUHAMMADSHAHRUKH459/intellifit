@@ -16,6 +16,7 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
   const address = String(formData.get("address") ?? "").trim();
   const monthlyFee = Number.parseInt(String(formData.get("monthly_fee") ?? ""), 10);
   const ptFee = Number.parseInt(String(formData.get("pt_fee") ?? ""), 10);
+  const admissionFee = Number.parseInt(String(formData.get("admission_fee") ?? "0"), 10);
   const graceDays = Number.parseInt(String(formData.get("grace_days") ?? ""), 10);
   const currency = String(formData.get("currency") ?? "").trim().toUpperCase();
   const timezone = String(formData.get("timezone") ?? "").trim();
@@ -25,6 +26,7 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
   if (name.length < 2) return { error: "Enter the gym name." };
   if (!Number.isInteger(monthlyFee) || monthlyFee <= 0) return { error: "Enter a valid monthly fee." };
   if (!Number.isInteger(ptFee) || ptFee < 0) return { error: "Enter a valid personal training fee (0 if none)." };
+  if (!Number.isInteger(admissionFee) || admissionFee < 0) return { error: "Enter a valid admission fee (0 if none)." };
   if (!Number.isInteger(graceDays) || graceDays < 0 || graceDays > 60) return { error: "Grace days must be between 0 and 60." };
   if (!/^[A-Z0-9]{2,5}$/.test(codePrefix)) return { error: "Member ID prefix must be 2-5 letters or digits." };
   if (!/^[A-Z]{3}$/.test(currency)) return { error: "Choose a currency." };
@@ -39,6 +41,7 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
       address: address || null,
       monthly_fee: monthlyFee,
       pt_fee: ptFee,
+      admission_fee: admissionFee,
       grace_days: graceDays,
       currency,
       timezone,
